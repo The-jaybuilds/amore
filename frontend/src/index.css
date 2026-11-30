@@ -1,0 +1,64 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-size: 112.5%; /* 18px base — scales every rem-based text/spacing up */
+  }
+  body {
+    @apply bg-ivory text-charcoal font-sans antialiased;
+  }
+  ::selection {
+    @apply bg-rose-soft/50 text-charcoal;
+  }
+}
+
+@layer components {
+  .container-app {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-burgundy px-6 py-3 text-sm font-semibold text-white shadow-soft transition-all duration-300 hover:bg-burgundy-600 hover:shadow-lift hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-burgundy-300 disabled:opacity-60 disabled:hover:translate-y-0;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-gold-muted to-gold-light px-6 py-3 text-sm font-semibold text-charcoal shadow-gold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lift focus:outline-none focus:ring-2 focus:ring-gold-light disabled:opacity-60;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-burgundy-200 bg-white px-6 py-3 text-sm font-semibold text-burgundy transition-all duration-300 hover:border-burgundy hover:bg-burgundy-50 hover:-translate-y-0.5;
+  }
+  .card {
+    @apply rounded-3xl bg-white shadow-soft ring-1 ring-black/5 transition-shadow duration-300;
+  }
+  .section-title {
+    @apply font-display text-3xl font-semibold text-charcoal sm:text-4xl;
+  }
+  .section-sub {
+    @apply mt-3 max-w-2xl text-base leading-relaxed text-charcoal/60;
+  }
+  .input-base {
+    @apply w-full rounded-2xl border border-charcoal/10 bg-white px-4 py-3 text-sm text-charcoal placeholder:text-charcoal/40 focus:border-burgundy focus:outline-none focus:ring-2 focus:ring-burgundy-100 transition;
+  }
+  .badge-gold {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-gold-pale px-3 py-1 text-sm font-semibold text-gold-muted ring-1 ring-gold-light;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #fff9f5;
+}
+::-webkit-scrollbar-thumb {
+  background: #dcafc1;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #be7a99;
+}
