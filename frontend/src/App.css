@@ -627,9 +627,8 @@ img { display: block; width: 100%; }
   .audience-card { min-height: 225px; padding: 22px 21px 18px; }
   .audience-icon { width: 39px; height: 39px; margin-bottom: 15px; }
   .audience-card h3 { font-size: 22px; }
-  .announcement { height: 31px; gap: 8px; font-size: 13px; }
   .site-header { height: 65px; }
-  .nav-wrap { width: calc(100% - 36px); }
+  .nav-wrap { width: calc(100% - 40px); }
   .brand-copy strong { font-size: 24px; }
   .brand-mark { width: 30px; height: 30px; }
   .main-nav {
@@ -661,8 +660,10 @@ img { display: block; width: 100%; }
   .main-nav a.active::after { display: none; }
   .main-nav .nav-mobile-account { display: block; color: var(--wine); margin-top: 12px; }
   .nav-actions { margin-left: auto; gap: 12px; }
-  .nav-actions .nav-login { display: none; }
-  .nav-signup { min-height: 34px; padding: 0 11px; font-size: 13px; }
+  .nav-actions > .nav-login { display: none; }
+  .nav-actions > .nav-header-login { display: inline-flex; min-height: 34px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid #d8c6c5; border-radius: 5px; color: var(--wine); font-size: 13px; }
+  .nav-actions > .nav-header-login:hover { border-color: var(--wine); }
+  .nav-signup { display: none; }
   .menu-toggle { width: 33px; height: 33px; display: grid; place-items: center; border: 1px solid #eee5e0; color: var(--wine); background: transparent; }
   .hero-section { min-height: 610px; height: calc(88svh - 96px); max-height: 730px; }
   .hero-image { background-position: 58% center; }
@@ -849,11 +850,10 @@ img { display: block; width: 100%; }
   .dashboard-account > a { margin-left: 44px; }
 }
 @media (max-width: 380px) {
-  .nav-wrap { width: calc(100% - 24px); gap: 7px; }
+  .nav-wrap { width: calc(100% - 40px); gap: 7px; }
   .brand { gap: 6px; }
   .brand-copy strong { font-size: 22px; }
-  .brand-copy small { font-size: 13px; }
-  .nav-signup { padding: 0 7px; font-size: 13px; }
+  .brand-copy small { font-size: 10px; letter-spacing: .16em; }
   .container { width: calc(100% - 28px); }
   .hero-content { width: calc(100% - 34px); }
   .hero-content h1 { font-size: 46px; }

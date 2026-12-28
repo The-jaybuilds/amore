@@ -85,7 +85,7 @@ function AppShell() {
               </nav>
               <div className="nav-actions">
                 {user?.app_role === 'admin' && <Link className="nav-login" to="/admin">Admin</Link>}
-                <Link className="nav-login" to={user ? '/dashboard' : '/login'}>
+                <Link className="nav-login nav-header-login" to={user ? '/dashboard' : '/login'}>
                   {user ? 'My profile' : 'Log in'}
                 </Link>
                 <Link className="button button-dark nav-signup" to="/signup">Get started <ArrowUpRight size={15} /></Link>
