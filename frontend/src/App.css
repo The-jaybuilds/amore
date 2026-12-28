@@ -632,11 +632,34 @@ img { display: block; width: 100%; }
   .nav-wrap { width: calc(100% - 36px); }
   .brand-copy strong { font-size: 24px; }
   .brand-mark { width: 30px; height: 30px; }
-  .main-nav { position: absolute; top: 65px; right: 0; left: 0; display: none; align-items: stretch; gap: 0; padding: 8px 19px 14px; border-bottom: 1px solid var(--line); background: #fffdfb; box-shadow: 0 12px 18px #24161c0c; }
-  .main-nav.is-open { display: flex; flex-direction: column; }
-  .main-nav a, .main-nav a.active { padding: 13px 2px; border-bottom: 1px solid #f2ece8; font-size: 13px; }
+  .main-nav {
+    position: fixed;
+    top: 0;
+    left: -290px;
+    width: 290px;
+    height: 100vh;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 28px 22px;
+    border-right: 1px solid var(--line);
+    background: #fffdfb;
+    box-shadow: 16px 0 36px rgba(0,0,0,0.15);
+    transition: left 0.3s ease;
+  }
+  .main-nav.is-open {
+    left: 0;
+  }
+  .main-nav a, .main-nav a.active {
+    padding: 14px 10px;
+    border-bottom: 1px solid #f2ece8;
+    font-size: 14px;
+    font-weight: 550;
+  }
   .main-nav a.active::after { display: none; }
-  .main-nav .nav-mobile-account { display: block; color: var(--wine); }
+  .main-nav .nav-mobile-account { display: block; color: var(--wine); margin-top: 12px; }
   .nav-actions { margin-left: auto; gap: 12px; }
   .nav-actions .nav-login { display: none; }
   .nav-signup { min-height: 34px; padding: 0 11px; font-size: 13px; }
