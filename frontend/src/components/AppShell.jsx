@@ -67,14 +67,10 @@ function AppShell() {
         </header>
       ) : (
         <>
-          <div className="announcement">
-            <span>A little more magic, a lot less planning.</span>
-            <Link to="/planner">Meet your AI date concierge <ArrowUpRight size={13} /></Link>
-          </div>
           <header className="site-header">
             <div className="nav-wrap">
               <Link className="brand" to="/" aria-label="LoveLogic by Ricoz Innovation home">
-                <span className="brand-mark"><Heart size={16} fill="currentColor" /></span>
+                <span className="brand-mark brand-mark-logo"><img src="/love-heart-logo.jpg" alt="" /></span>
                 <span className="brand-copy"><strong>lovelogic</strong><small>BY RICOZ INNOVATION</small></span>
               </Link>
               <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
@@ -106,7 +102,7 @@ function AppShell() {
         <div className="footer-main">
           <div className="footer-brand">
             <Link className="brand brand-light" to="/">
-              <span className="brand-mark"><Heart size={15} fill="currentColor" /></span>
+              <span className="brand-mark brand-mark-logo"><img src="/love-heart-logo.jpg" alt="" /></span>
               <span className="brand-copy"><strong>lovelogic</strong><small>BY RICOZ INNOVATION</small></span>
             </Link>
             <p>Less planning. More butterflies.<br />Meet. Connect. Experience.</p>

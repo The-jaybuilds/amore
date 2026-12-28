@@ -308,7 +308,7 @@ export function AdminPage() {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <Link className="admin-brand" to="/admin"><span className="admin-brand-mark">a</span><span><strong>amoré</strong><small>PLATFORM ADMIN</small></span></Link>
+        <Link className="admin-brand" to="/admin"><span className="admin-brand-mark brand-mark-logo"><img src="/love-heart-logo.jpg" alt="" /></span><span><strong>lovelogic</strong><small>PLATFORM ADMIN</small></span></Link>
         <nav className="admin-nav" aria-label="Admin navigation">
           <Eyebrow>WORKSPACE</Eyebrow>
           {adminNavigation.map(({ to, end, label, icon: Icon }) => (

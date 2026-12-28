@@ -27,12 +27,12 @@ img { display: block; width: 100%; }
 ::selection { background: #e8a5b555; color: var(--wine-deep); }
 
 .container { width: min(1190px, calc(100% - 64px)); margin: 0 auto; }
-.announcement { height: 33px; display: flex; justify-content: center; align-items: center; gap: 12px; background: var(--wine-deep); color: #fff8f1; font-size: 13px; letter-spacing: .035em; }
-.announcement a { display: inline-flex; align-items: center; gap: 3px; color: #f0c98e; }
 .site-header { position: sticky; top: 0; z-index: 20; height: 76px; background: rgba(255, 253, 251, .95); border-bottom: 1px solid rgba(37, 33, 42, .07); backdrop-filter: blur(16px); }
 .nav-wrap { width: min(1320px, calc(100% - 64px)); height: 100%; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .brand-mark { width: 33px; height: 33px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--wine); }
+.brand-mark-logo { overflow: hidden; background: #fff; }
+.brand-mark-logo img { width: 100%; height: 100%; object-fit: cover; }
 .brand-copy { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
 .brand-copy strong { font: 600 26px/.94 var(--serif); letter-spacing: -.06em; }
 .brand-copy small { margin-top: 5px; font-size: 13px; font-weight: 600; letter-spacing: .19em; }
@@ -971,6 +971,8 @@ img { display: block; width: 100%; }
 .admin-sidebar { position: sticky; top: 0; display: flex; height: 100vh; flex-direction: column; border-right: 1px solid #ebe4de; padding: 21px 13px 15px; background: #fffdfb; }
 .admin-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 22px; color: var(--ink); text-decoration: none; }
 .admin-brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 50%; color: white; background: var(--wine); font: italic 24px var(--serif); }
+.admin-brand-mark.brand-mark-logo { overflow: hidden; background: #fff; }
+.admin-brand-mark.brand-mark-logo img { width: 100%; height: 100%; object-fit: cover; }
 .admin-brand > span:last-child { display: flex; flex-direction: column; gap: 3px; }
 .admin-brand strong { font: 600 24px/.95 var(--serif); letter-spacing: -.06em; }
 .admin-brand small { color: var(--muted); font-size: 9px; letter-spacing: .14em; }
