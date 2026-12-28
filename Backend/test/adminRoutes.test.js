@@ -28,7 +28,7 @@ const rows = {
     }],
     businesses: [{
         id: businessId,
-        name: 'Amore Demo Restaurant',
+        name: 'lovelogic Demo Restaurant',
         status: 'pending',
         category: 'Dining',
         description: 'Demo business',
@@ -216,19 +216,19 @@ test('returns overview and collections used by the admin dashboard', async () =>
     const businessesResponse = await request('/api/admin/businesses');
     const businesses = await businessesResponse.json();
     assert.equal(businessesResponse.status, 200);
-    assert.equal(businesses.businesses[0].name, 'Amore Demo Restaurant');
+    assert.equal(businesses.businesses[0].name, 'lovelogic Demo Restaurant');
 
     const experiencesResponse = await request('/api/admin/experiences');
     const experiences = await experiencesResponse.json();
     assert.equal(experiencesResponse.status, 200);
     assert.equal(experiences.experiences[0].name, 'Dinner for two');
-    assert.equal(experiences.experiences[0].business_name, 'Amore Demo Restaurant');
+    assert.equal(experiences.experiences[0].business_name, 'lovelogic Demo Restaurant');
 
     const membershipsResponse = await request('/api/admin/memberships');
     const memberships = await membershipsResponse.json();
     assert.equal(membershipsResponse.status, 200);
     assert.equal(memberships.memberships[0].full_name, 'Admin Example');
-    assert.equal(memberships.memberships[0].business_name, 'Amore Demo Restaurant');
+    assert.equal(memberships.memberships[0].business_name, 'lovelogic Demo Restaurant');
     assert.equal(memberships.memberships[0].role, 'manager');
 });
 
@@ -238,7 +238,7 @@ test('returns booking operations fields without customer contact details', async
     const body = await response.json();
 
     assert.equal(response.status, 200);
-    assert.equal(body.bookings[0].business_name, 'Amore Demo Restaurant');
+    assert.equal(body.bookings[0].business_name, 'lovelogic Demo Restaurant');
     assert.equal(body.bookings[0].amount, 1500);
     assert.equal(Object.hasOwn(body.bookings[0], 'customer_email'), false);
     assert.equal(Object.hasOwn(body.bookings[0], 'customer_phone'), false);

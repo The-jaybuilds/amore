@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, Heart, LockKeyhole, Mail, Sparkles, UserRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useConcierge } from '../context/useConcierge'
@@ -7,9 +7,11 @@ import { experiences } from '../data/experiences'
 import { DemoNote, EmptyState, ExperienceCard, Eyebrow } from '../components/Shared'
 import {
   completePasswordReset,
+  handleGoogleRedirect,
   loginAccount,
   registerAccount,
   requestPasswordReset,
+  signInWithGoogle,
   updateCurrentUser,
 } from '../api/auth'
 
@@ -27,7 +29,7 @@ export function AccountPage({ mode }) {
   const content = modes[mode]
   const [signupRole, setSignupRole] = useState('customer')
   const [done, setDone] = useState(false)
-  const [googleMessage, setGoogleMessage] = useState(false)
+
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const navigate = useNavigate()
@@ -40,6 +42,25 @@ export function AccountPage({ mode }) {
   const isSignup = mode === 'signup'
   const isLogin = mode === 'login'
   const resetToken = new URLSearchParams(location.search).get('token')
+
+  // After Google redirects back to /login, exchange the Supabase session
+  // for our own app JWT. Only runs on the login page, once.
+  useEffect(() => {
+    if (mode !== 'login') return
+    let cancelled = false
+    handleGoogleRedirect()
+      .then((result) => {
+        if (cancelled || !result?.token) return
+        signIn(result.token, result.user, false)
+        notify('You’re logged in with Google')
+        navigate(result.user?.app_role === 'partner' ? '/partner' : '/dashboard', { replace: true })
+      })
+      .catch((error) => {
+        if (!cancelled) setErrorMessage(error.message)
+      })
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode])
 
   async function submit(event) {
     event.preventDefault()
@@ -151,8 +172,7 @@ export function AccountPage({ mode }) {
   }
 
   return <div className="account-page"><div className="account-aside"><div className="account-aside-image" /><div className="account-aside-content"><Link className="brand brand-light" to="/"><span className="brand-mark"><Heart size={15} fill="currentColor" /></span><span className="brand-copy"><strong>amoré</strong><small>BY RICOZ INNOVATION</small></span></Link><span className="eyebrow eyebrow-light">SOMETHING GOOD IS AHEAD</span><h2>There’s a little more <i>lovely</i> in your day.</h2><p>Whenever you're ready, we'll help you find it.</p><span className="account-aside-signoff">Meet. Connect. Experience. <Heart size={14} /></span></div></div><div className="account-main"><form className="account-form" onSubmit={submit}><Eyebrow>{content.eyebrow}</Eyebrow><h1>{content.title}</h1><p className="account-intro">{content.text}</p>
-    {!isRecovery && !isReset && !isProfile && <button type="button" className="google-button" onClick={() => setGoogleMessage(true)}><span className="google-g">G</span>Continue with Google <ArrowUpRight size={15} /></button>}
-    {googleMessage && <span className="account-hint">Google sign-in is a visual placeholder for this demo.</span>}
+    {!isRecovery && !isReset && !isProfile && <button type="button" className="google-button" disabled={isSubmitting} onClick={() => { setErrorMessage(''); signInWithGoogle().catch((error) => setErrorMessage(error.message)) }}><span className="google-multicolor-g"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.13 0-5.78-2.11-6.73-4.96H1.18v3.14C3.15 21.35 7.22 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.62H1.18C.43 8.14 0 9.87 0 12s.43 3.86 1.18 5.38l4.09-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.22 0 3.15 2.65 1.18 6.62l4.09 3.14c.95-2.85 3.6-4.96 6.73-4.96z"/></svg></span>Sign in with Google</button>}
     {(isLogin || isSignup) && location.state?.notice && <p className="account-notice" role="status">{location.state.notice}</p>}
     {errorMessage && <p className="account-error" role="alert">{errorMessage}</p>}
     {!isRecovery && !isReset && !isProfile && <div className="form-divider"><span>OR TAKE THE QUIET WAY</span></div>}

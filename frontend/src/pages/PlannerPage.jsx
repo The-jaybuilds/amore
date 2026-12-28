@@ -35,8 +35,8 @@ function createDemoPlan(form) {
 }
 
 const planOptions = [
-  { name: 'Amoré Free', price: '₹0', description: 'A thoughtfully guided sample plan' },
-  { name: 'Amoré Plus', price: '₹299', description: 'Smart suggestions and saved favorites' },
+  { name: 'LoveLogic Free', price: '₹0', description: 'A thoughtfully guided sample plan' },
+  { name: 'LoveLogic Plus', price: '₹299', description: 'Smart suggestions and saved favorites' },
   { name: 'Full-Service Concierge', price: '₹999', description: 'Round-the-clock planning for your next big date' },
 ]
 

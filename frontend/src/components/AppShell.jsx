@@ -42,9 +42,9 @@ function AppShell() {
       {isPartnerRoute ? (
         <header className="site-header partner-header">
           <div className="nav-wrap">
-            <Link className="brand" to="/partner" aria-label="Amoré partner space">
+            <Link className="brand" to="/partner" aria-label="LoveLogic partner space">
               <span className="brand-mark"><Building2 size={15} /></span>
-              <span className="brand-copy"><strong>Partner space</strong><small>AMORÉ BUSINESS</small></span>
+              <span className="brand-copy"><strong>Partner space</strong><small>LOVELOGIC BUSINESS</small></span>
             </Link>
             <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Partner navigation">
               {partnerLinks.map((link) => (
@@ -73,9 +73,9 @@ function AppShell() {
           </div>
           <header className="site-header">
             <div className="nav-wrap">
-              <Link className="brand" to="/" aria-label="Amoré by Ricoz Innovation home">
+              <Link className="brand" to="/" aria-label="LoveLogic by Ricoz Innovation home">
                 <span className="brand-mark"><Heart size={16} fill="currentColor" /></span>
-                <span className="brand-copy"><strong>amoré</strong><small>BY RICOZ INNOVATION</small></span>
+                <span className="brand-copy"><strong>lovelogic</strong><small>BY RICOZ INNOVATION</small></span>
               </Link>
               <nav className={`main-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Main navigation">
                 {links.map((link) => (
@@ -107,22 +107,22 @@ function AppShell() {
           <div className="footer-brand">
             <Link className="brand brand-light" to="/">
               <span className="brand-mark"><Heart size={15} fill="currentColor" /></span>
-              <span className="brand-copy"><strong>amoré</strong><small>BY RICOZ INNOVATION</small></span>
+              <span className="brand-copy"><strong>lovelogic</strong><small>BY RICOZ INNOVATION</small></span>
             </Link>
             <p>Less planning. More butterflies.<br />Meet. Connect. Experience.</p>
             <div className="footer-socials" aria-label="Social channels">
               <span className="footer-note">Find us here soon</span>
-              <button aria-label="Instagram coming soon" title="Instagram coming soon" onClick={() => notify('Amoré on Instagram — coming soon')}><Camera size={15} /></button>
-              <button aria-label="Community coming soon" title="Community coming soon" onClick={() => notify('Amoré community — coming soon')}><MessageCircle size={15} /></button>
-              <button aria-label="Video stories coming soon" title="Video stories coming soon" onClick={() => notify('Amoré video stories — coming soon')}><Film size={15} /></button>
+              <button aria-label="Instagram coming soon" title="Instagram coming soon" onClick={() => notify('LoveLogic on Instagram — coming soon')}><Camera size={15} /></button>
+              <button aria-label="Community coming soon" title="Community coming soon" onClick={() => notify('LoveLogic community — coming soon')}><MessageCircle size={15} /></button>
+              <button aria-label="Video stories coming soon" title="Video stories coming soon" onClick={() => notify('LoveLogic video stories — coming soon')}><Film size={15} /></button>
             </div>
             <span className="footer-note">Thoughtfully imagined by Ricoz Innovation.</span>
           </div>
           <div className="footer-column"><strong>Explore</strong><Link to="/discover">All experiences</Link><Link to="/restaurants">Restaurants</Link><Link to="/movies">Movies</Link><Link to="/planner">AI date planner</Link></div>
-          <div className="footer-column"><strong>Your Amoré</strong><Link to="/itinerary">My itinerary</Link><Link to="/dashboard">My account</Link><Link to="/partner">Business partner space</Link><Link to="/signup">Create an account</Link><Link to="/login">Log in</Link></div>
+          <div className="footer-column"><strong>Your LoveLogic</strong><Link to="/itinerary">My itinerary</Link><Link to="/dashboard">My account</Link><Link to="/partner">Business partner space</Link><Link to="/signup">Create an account</Link><Link to="/login">Log in</Link></div>
           <div className="footer-letter"><span className="eyebrow eyebrow-light">A NOTE FROM US</span><h3>Good dates start<br />with a little <i>intention.</i></h3><Link to="/planner">Plan something lovely <ArrowUpRight size={15} /></Link></div>
         </div>
-        <div className="footer-bottom"><span>© 2026 Amoré by Ricoz Innovation</span><span>Demo experiences are for inspiration only; bookings are simulated.</span><Link to="/signup">Privacy & terms</Link></div>
+        <div className="footer-bottom"><span>© 2026 LoveLogic by Ricoz Innovation</span><span>Demo experiences are for inspiration only; bookings are simulated.</span><Link to="/signup">Privacy & terms</Link></div>
       </footer>
       {toast && <div className="toast" role="status"><span>♥</span>{toast}</div>}
     </>

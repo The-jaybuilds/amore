@@ -8,8 +8,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(() => {
     // Only show the session-check state when a stored token actually exists.
     if (typeof window === 'undefined') return false
-    const stored = window.sessionStorage.getItem('amore-auth-token')
-      || window.localStorage.getItem('amore-auth-token')
+    const stored = window.sessionStorage.getItem('lovelogic-auth-token')
+      || window.localStorage.getItem('lovelogic-auth-token')
     return Boolean(stored)
   })
   const [error, setError] = useState('')

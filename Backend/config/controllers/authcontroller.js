@@ -69,6 +69,84 @@ function createPasswordResetUrl(token) {
   return resetUrl.toString();
 }
 
+async function googleLogin(req, res) {
+  const { access_token } = req.body || {}
+  if (!access_token || typeof access_token !== 'string') {
+    return res.status(400).json({ success: false, message: 'Google access token is required' })
+  }
+
+  try {
+    const { data: authData, error: authError } = await supabase.auth.getUser(access_token)
+    if (authError || !authData?.user) {
+      return res.status(401).json({ success: false, message: 'Invalid or expired Google session' })
+    }
+
+    const googleUser = authData.user
+    const email = googleUser.email
+    const fullName = googleUser.user_metadata?.full_name || googleUser.user_metadata?.name || 'Google User'
+
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Google account does not provide an email address' })
+    }
+
+    let { data: existingUser, error: findError } = await queryUserWithRoleFallback((withRole) => {
+      const fields = withRole ? `${USER_FIELDS},app_role` : USER_FIELDS
+      return supabase.from('users').select(fields).eq('email', email).maybeSingle()
+    })
+
+    if (findError) throw findError
+
+    let user
+    if (!existingUser) {
+      const insertPayload = {
+        full_name: fullName,
+        email,
+        password_hash: null,
+        city: 'New York',
+        app_role: 'customer',
+      }
+      const { data: newUser, error: insertError } = await supabase
+        .from('users')
+        .insert(insertPayload)
+        .select(`${USER_FIELDS},app_role`)
+        .single()
+
+      if (insertError) throw insertError
+      user = newUser
+    } else {
+      user = existingUser
+      if (!user.app_role) {
+        user.app_role = 'customer'
+      }
+    }
+
+    const jwtSecret = process.env.JWT_SECRET
+    if (!jwtSecret) {
+      return res.status(500).json({ success: false, message: 'Server configuration error: JWT secret missing' })
+    }
+
+    const token = jwt.sign(
+      { userId: user.id, email: user.email, app_role: user.app_role || 'customer' },
+      jwtSecret,
+      { expiresIn: '7d' }
+    )
+
+    return res.status(200).json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        full_name: user.full_name,
+        email: user.email,
+        city: user.city,
+        app_role: user.app_role || 'customer',
+      },
+    })
+  } catch (error) {
+    return res.status(500).json({ success: false, message: error.message || 'Internal server error during Google login' })
+  }
+}
+
 const requestPasswordReset = async (req, res) => {
   const { email } = req.body || {};
   if (typeof email !== 'string' || email.trim().length > 254 || !emailPattern.test(email.trim())) {
@@ -447,4 +525,5 @@ module.exports = {
   updateCurrentUser,
   requestPasswordReset,
   resetPassword,
+  googleLogin,
 };

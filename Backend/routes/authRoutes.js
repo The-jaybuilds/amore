@@ -6,6 +6,7 @@ const {
   updateCurrentUser,
   requestPasswordReset,
   resetPassword,
+  googleLogin,
 } = require('../config/controllers/authcontroller');
 const authenticateToken = require('../middleware/authMiddleware');
 const { rateLimit } = require('express-rate-limit');
@@ -57,6 +58,7 @@ const passwordResetLimiter = rateLimit({
 
 router.post('/register', registerLimiter, registerUser);
 router.post('/login', loginLimiter, loginUser);
+router.post('/google', loginLimiter, googleLogin);
 router.post('/forgot-password', passwordResetRequestLimiter, requestPasswordReset);
 router.post('/reset-password', passwordResetLimiter, resetPassword);
 router.get('/me', authenticateToken, getCurrentUser);

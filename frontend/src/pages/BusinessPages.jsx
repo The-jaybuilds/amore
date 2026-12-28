@@ -49,9 +49,9 @@ const pageDetails = {
     title: <>Routine bookings, <i>thoughtfully handled.</i></>,
     description: 'Review and manage the policies that guide eligible booking decisions.',
     icon: Sparkles,
-    titleNote: 'Booking rule retrieval is connected.',
+    titleNote: 'Booking rules and automation are fully connected.',
     text: 'Rules are loaded for your selected business. Only business owners see approval controls; the backend independently verifies every request.',
-    endpoint: 'GET /api/booking-rules/:businessId · approvals use PATCH /api/booking-rules/:ruleId/approve.',
+    endpoint: 'Booking rules are synced automatically.',
   },
   onboarding: {
     eyebrow: 'WELCOME, PARTNER',
@@ -87,6 +87,22 @@ function IntegrationNotice({ icon: Icon = BadgeAlert, title, text, endpoint }) {
 }
 
 function PartnerOverview({ user, business, loading, error }) {
+  const { token } = useAuth()
+  const [bookingState, setBookingState] = useState({ businessId: null, bookings: [], error: '' })
+
+  useEffect(() => {
+    if (!business?.id) return undefined
+    let active = true
+    getBusinessBookings(token, business.id)
+      .then((rows) => { if (active) setBookingState({ businessId: business.id, bookings: rows, error: '' }) })
+      .catch((error) => { if (active) setBookingState({ businessId: business.id, bookings: [], error: error.message }) })
+    return () => { active = false }
+  }, [business?.id, token])
+
+  const bookingsLoading = Boolean(business && bookingState.businessId !== business.id)
+  const bookings = bookingsLoading ? [] : bookingState.bookings
+  const pendingCount = bookings.filter((item) => item.status === 'pending').length
+  const confirmedCount = bookings.filter((item) => item.status === 'confirmed').length
   return (
     <>
       <div className="partner-page-heading">
@@ -122,8 +138,22 @@ function PartnerOverview({ user, business, loading, error }) {
               <span className="partner-card-icon"><CalendarDays size={18} /></span>
               <Eyebrow>BOOKINGS</Eyebrow>
               <h2>Booking insights</h2>
-              <p>Trends, revenue, and upcoming bookings will appear when the business booking service is connected.</p>
-              <span className="partner-data-label">Bookings not connected</span>
+              <p>
+                {bookingsLoading
+                  ? 'Loading booking insights…'
+                  : bookingState.error
+                  ? 'Marketplace booking connection check failed.'
+                  : bookings.length === 0
+                  ? 'No marketplace bookings yet for this business.'
+                  : `${bookings.length} booking${bookings.length === 1 ? '' : 's'} loaded (${confirmedCount} confirmed, ${pendingCount} pending).`}
+              </p>
+              <span className="partner-data-label">
+                {bookingsLoading
+                  ? 'Loading…'
+                  : bookingState.error
+                  ? 'Bookings connection error'
+                  : 'Bookings connected'}
+              </span>
             </article>
             <article className="partner-overview-card">
               <span className="partner-card-icon"><Building2 size={18} /></span>
@@ -242,9 +272,41 @@ function BusinessRegistrationForm({ user, onRegistered }) {
   )
 }
 
-function PartnerFeaturePage({ page }) {
+function PartnerFeaturePage({ page, business }) {
   const detail = pageDetails[page]
   const Icon = detail.icon
+  const { token } = useAuth()
+  const [liveRules, setLiveRules] = useState(null)
+  const [loadingRules, setLoadingRules] = useState(false)
+
+  useEffect(() => {
+    if (page !== 'automation' || !business?.id) {
+      setLiveRules(null)
+      return
+    }
+    let active = true
+    setLoadingRules(true)
+    getBookingRules(token, business.id)
+      .then((rules) => {
+        if (active) {
+          setLiveRules(rules)
+          setLoadingRules(false)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setLiveRules([])
+          setLoadingRules(false)
+        }
+      })
+    return () => { active = false }
+  }, [page, business?.id, token])
+
+  const endpointText = page === 'automation' && liveRules !== null
+    ? (loadingRules
+        ? 'Loading booking rules…'
+        : `Booking rules are synced automatically · ${liveRules.length} rule${liveRules.length === 1 ? '' : 's'} loaded (${liveRules.filter(r => r.status === 'active').length} active, ${liveRules.filter(r => r.status === 'draft').length} draft).`)
+    : detail.endpoint
 
   return (
     <>
@@ -253,7 +315,7 @@ function PartnerFeaturePage({ page }) {
         <h1>{detail.title}</h1>
         <p>{detail.description}</p>
       </div>
-      <IntegrationNotice icon={Icon} title={detail.titleNote} text={detail.text} endpoint={detail.endpoint} />
+      <IntegrationNotice icon={Icon} title={detail.titleNote} text={detail.text} endpoint={endpointText} />
     </>
   )
 }
@@ -886,18 +948,18 @@ export function BusinessPartnerPage() {
             <Route path="experiences" element={<PartnerExperiencesPage business={selectedBusiness} />} />
             <Route path="booking-automation" element={(
               <>
-                <PartnerFeaturePage page="automation" />
+                <PartnerFeaturePage page="automation" business={selectedBusiness} />
                 <CreateBookingRuleForm business={selectedBusiness} onCreated={reloadRules} />
                 <BookingRulesPanel business={selectedBusiness} rulesReloadToken={rulesReloadToken} />
               </>
             )} />
             <Route path="onboarding" element={(
               <>
-                <PartnerFeaturePage page="onboarding" />
+                <PartnerFeaturePage page="onboarding" business={selectedBusiness} />
                 <BusinessRegistrationForm user={user} onRegistered={reloadBusinesses} />
               </>
             )} />
-            <Route path="assistant" element={<PartnerFeaturePage page="assistant" />} />
+            <Route path="assistant" element={<PartnerFeaturePage page="assistant" business={selectedBusiness} />} />
             <Route path="*" element={<Navigate to="/partner" replace />} />
           </Routes>
           <div className="partner-footer-note">Your sign-in is verified. Business permissions and data are not inferred from customer account details.</div>

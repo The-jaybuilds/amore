@@ -1,5 +1,58 @@
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api').replace(/\/+$/, '')
-const TOKEN_KEY = 'amore-auth-token'
+const TOKEN_KEY = 'lovelogic-auth-token'
+
+import { createClient } from '@supabase/supabase-js'
+
+// Frontend Supabase client used ONLY for the Google OAuth redirect.
+// Requires VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in frontend/.env.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+const supabase = supabaseUrl && supabaseAnonKey
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null
+
+export async function signInWithGoogle() {
+  if (!supabase) {
+    throw new Error('Google sign-in is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to frontend/.env and restart the dev server.')
+  }
+  await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: `${window.location.origin}/login` },
+  })
+}
+
+// Exchanges the Supabase Google session for the app's own JWT.
+// Fails with a clear message until the backend /auth/google route exists.
+export async function googleLogin(supabaseAccessToken) {
+  try {
+    return await apiRequest('/auth/google', {
+      method: 'POST',
+      body: { access_token: supabaseAccessToken },
+    })
+  } catch (error) {
+    if (error.status === 404 || error.message?.includes('route was not found')) {
+      throw new Error('Google sign-in is not enabled on the backend yet.')
+    }
+    throw error
+  }
+}
+
+// Handles the OAuth redirect: if Google just sent us back with a session,
+// exchange it with the backend and sign the user into the app.
+// Returns the login result, or null when there is no pending Google session.
+export async function handleGoogleRedirect() {
+  if (!supabase) return null
+  const { data } = await supabase.auth.getSession()
+  const session = data?.session
+  if (!session?.access_token) return null
+
+  const result = await googleLogin(session.access_token)
+  // Clear the Supabase session so the next page load doesn't re-trigger this.
+  await supabase.auth.signOut()
+  return result
+}
+
+
 
 export async function apiRequest(path, { method = 'GET', body, token } = {}) {
   let response

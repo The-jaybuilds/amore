@@ -27,10 +27,10 @@ function useStoredState(key, initialValue) {
 }
 
 export function AppProvider({ children }) {
-  const [demoWishlist, setDemoWishlist] = useStoredState('amore-wishlist', [])
+  const [demoWishlist, setDemoWishlist] = useStoredState('lovelogic-wishlist', [])
   const [accountFavorites, setAccountFavorites] = useState({ token: null, ids: [], error: '' })
   const favoritesRequest = useRef(0)
-  const [demoItinerary, setDemoItinerary] = useStoredState('amore-itinerary', null)
+  const [demoItinerary, setDemoItinerary] = useStoredState('lovelogic-itinerary', null)
   const [accountItinerary, setAccountItinerary] = useState({ token: null, itinerary: null, error: '' })
   const itineraryRequest = useRef(0)
   const { token } = useAuth()
@@ -39,7 +39,7 @@ export function AppProvider({ children }) {
   const itinerary = token
     ? accountItinerary.token === token ? accountItinerary.itinerary : null
     : demoItinerary
-  const [preferences, setPreferences] = useStoredState('amore-preferences', {
+  const [preferences, setPreferences] = useStoredState('lovelogic-preferences', {
     city: '',
     date: '',
     time: '18:30',
@@ -50,7 +50,7 @@ export function AppProvider({ children }) {
     atmosphere: 'Romantic',
     food: '',
   })
-  const [subscription, setSubscription] = useStoredState('amore-subscription', 'Amoré Free')
+  const [subscription, setSubscription] = useStoredState('lovelogic-subscription', 'Amoré Free')
   const [toast, setToast] = useState('')
   const toastTimer = useRef(null)
   const wishlist = token

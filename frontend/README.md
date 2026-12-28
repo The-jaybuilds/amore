@@ -1,4 +1,4 @@
-# Amoré by Ricoz Innovation
+# LoveLogic by Ricoz Innovation
 
 A responsive AI date-concierge frontend prototype: **Meet. Connect. Experience.**
 It uses React, Vite, Tailwind CSS, React Router, Lucide icons and Framer Motion,

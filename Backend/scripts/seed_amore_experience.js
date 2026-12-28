@@ -1,6 +1,6 @@
 const supabase = require("../config/supabase");
 
-const BUSINESS_ID = "ad7f7bb3-5b8e-433e-8dc8-f10297bf1f20"; // Amore Demo Restaurant (approved)
+const BUSINESS_ID = "ad7f7bb3-5b8e-433e-8dc8-f10297bf1f20"; // lovelogic Demo Restaurant (approved)
 
 (async () => {
   const { data: existing, error: checkError } = await supabase
@@ -21,7 +21,7 @@ const BUSINESS_ID = "ad7f7bb3-5b8e-433e-8dc8-f10297bf1f20"; // Amore Demo Restau
       name: "Candlelight dinner for two",
       category: "Special experiences",
       description:
-        "A slow, lovely evening at Amore — candlelight, hand-made pasta and a dessert worth staying for.",
+        "A slow, lovely evening at lovelogic — candlelight, hand-made pasta and a dessert worth staying for.",
       price: 2500,
       city: "Mumbai",
       location: "Mumbai",
