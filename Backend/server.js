@@ -1,65 +1,149 @@
+
 const express = require("express");
-const cors = require('cors');
-require('dotenv').config();
+const cors = require("cors");
+require("dotenv").config();
 
-// Allow the frontend origin(s) via env: FRONTEND_URL (comma-separated).
-// Falls back to allowing all origins when unset, which is fine for local dev.
-const allowedOrigins = (process.env.FRONTEND_URL || '')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+// ==========================================
+// 1. INITIALIZE EXPRESS
+// ==========================================
 
-const corsOptions = allowedOrigins.length
-  ? {
-      origin: allowedOrigins,
-      methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
-      credentials: false,
-    }
-  : {};
-
-const supabase = require('./config/supabase');
-const authRoutes = require('./routes/authRoutes');
-const itineraryRoutes = require('./routes/itineraryRoutes');
-const favoriteRoutes = require('./routes/favoriteRoutes');
-const aiRoutes = require('./routes/aiRoutes');
-const bookingRuleRoutes = require('./routes/bookingRuleRoutes');
-const businessRoutes = require('./routes/businessRoutes');
-const experienceRoutes = require('./routes/experienceRoutes');
-const bookingRoutes = require('./routes/bookingRoutes');
-const adminRoutes = require('./routes/adminRoutes');
 const app = express();
 
+// ==========================================
+// 2. CORS CONFIGURATION
+// ==========================================
+
+const allowedOrigins = (process.env.FRONTEND_URL || "")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+console.log("=================================");
+console.log("Allowed Frontend Origins:", allowedOrigins);
+console.log("=================================");
+
+if (allowedOrigins.length === 0) {
+  console.warn(
+    "WARNING: FRONTEND_URL is not configured. CORS is allowing all origins."
+  );
+}
+
+const corsOptions = {
+  origin: (origin, callback) => {
+
+    // Allow requests without Origin headers
+    // (health checks and server-to-server requests)
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    // Allow all origins only when no FRONTEND_URL
+    // has been configured (local development fallback).
+    if (allowedOrigins.length === 0) {
+      return callback(null, true);
+    }
+
+    // Check whether the frontend origin is allowed
+    if (allowedOrigins.includes(origin)) {
+      console.log("CORS ALLOWED:", origin);
+      return callback(null, true);
+    }
+
+    console.error("CORS BLOCKED:", origin);
+
+    return callback(
+      new Error(`CORS blocked origin: ${origin}`)
+    );
+  },
+
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS"
+  ],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization"
+  ],
+
+  credentials: false
+};
+
+// Apply CORS before all API routes
 app.use(cors(corsOptions));
+
+// ==========================================
+// 3. BODY PARSER
+// ==========================================
+
 app.use(express.json());
 
-app.use('/api/auth/',authRoutes);
-app.use('/api/itinerary', itineraryRoutes);
-app.use('/api/favorites', favoriteRoutes);
-app.use('/api/ai', aiRoutes);
-app.use('/api/businesses', businessRoutes);
-app.use('/api/experiences', experienceRoutes);
-app.use('/api/bookings', bookingRoutes);
-app.use('/api/booking-rules', bookingRuleRoutes);
-app.use('/api/admin', adminRoutes);
-app.get( '/',(req,res) =>{
+// ==========================================
+// 4. DATABASE CONFIGURATION
+// ==========================================
+
+const supabase = require("./config/supabase");
+
+// ==========================================
+// 5. IMPORT API ROUTES
+// ==========================================
+
+const authRoutes = require("./routes/authRoutes");
+const itineraryRoutes = require("./routes/itineraryRoutes");
+const favoriteRoutes = require("./routes/favoriteRoutes");
+const aiRoutes = require("./routes/aiRoutes");
+const bookingRuleRoutes = require("./routes/bookingRuleRoutes");
+const businessRoutes = require("./routes/businessRoutes");
+const experienceRoutes = require("./routes/experienceRoutes");
+const bookingRoutes = require("./routes/bookingRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+
+// ==========================================
+// 6. HEALTH CHECK ROUTES
+// ==========================================
+
+app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: 'backend is running'
+    message: "backend is running"
   });
 });
-app.get('/test-db', async (req,res)=>{
-  try{
-    const {data , error} = await supabase.from('connection_test').select('*');
-    if(error){
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Amore backend is healthy",
+    timestamp: new Date().toISOString()
+  });
+});
+
+// ==========================================
+// 7. SUPABASE CONNECTION TEST
+// ==========================================
+
+app.get("/test-db", async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("connection_test")
+      .select("*");
+
+    if (error) {
       throw error;
     }
+
     res.status(200).json({
       success: true,
-      message:'Supabase connection successful',
+      message: "Supabase connection successful",
       data: data
-    }); 
-  }
-  catch(err){
+    });
+
+  } catch (err) {
+    console.error("Database connection error:", err);
+
     res.status(500).json({
       success: false,
       message: err.message
@@ -67,29 +151,85 @@ app.get('/test-db', async (req,res)=>{
   }
 });
 
+// ==========================================
+// 8. REGISTER API ROUTES
+// ==========================================
+
+app.use("/api/auth", authRoutes);
+
+app.use("/api/itinerary", itineraryRoutes);
+
+app.use("/api/favorites", favoriteRoutes);
+
+app.use("/api/ai", aiRoutes);
+
+app.use("/api/businesses", businessRoutes);
+
+app.use("/api/experiences", experienceRoutes);
+
+app.use("/api/bookings", bookingRoutes);
+
+app.use("/api/booking-rules", bookingRuleRoutes);
+
+app.use("/api/admin", adminRoutes);
+
+// ==========================================
+// 9. 404 HANDLER
+// ==========================================
+
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `API endpoint not found: ${req.method} ${req.originalUrl}`
+  });
+});
+
+// ==========================================
+// 10. GLOBAL ERROR HANDLER
+// ==========================================
+
+app.use((err, req, res, next) => {
+  console.error("Backend Error:", err.message);
+
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  res.status(500).json({
+    success: false,
+    message: "Internal server error"
+  });
+});
+
+// ==========================================
+// 11. SERVER CONFIGURATION
+// ==========================================
+
 const PORT = process.env.PORT || 5000;
 
-// Log why the process would otherwise die, instead of crashing silently.
-// Unhandled promise rejections terminate Node.js by default; log and keep serving.
-process.on("unhandledRejection", (reason) => {
-  console.error("Unhandled promise rejection:", reason);
-});
-process.on("uncaughtException", (error) => {
-  console.error("Uncaught exception:", error);
+const server = app.listen(PORT, "0.0.0.0", () => {
+  console.log("=================================");
+  console.log("AMORE BACKEND STARTED");
+  console.log(`Server running on port ${PORT}`);
+  console.log("=================================");
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+// ==========================================
+// 12. SERVER ERROR HANDLING
+// ==========================================
 
 server.on("error", (error) => {
-  if (error.code === "EADDRINUSE") {
-    console.error(
-      `Port ${PORT} is already in use. Another backend instance is probably already running. Stop it first or set a different PORT in .env instead of restarting repeatedly.`
-    );
-  } else {
-    console.error("Server error:", error);
-  }
+  console.error("Server startup error:", error);
 });
 
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled Promise Rejection:", reason);
+});
 
+process.on("uncaughtException", (error) => {
+  console.error("Uncaught Exception:", error);
+
+  // An uncaught exception can leave Node.js
+  // in an unsafe state. Exit so Render can restart.
+  process.exit(1);
+});
