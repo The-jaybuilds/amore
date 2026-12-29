@@ -86,6 +86,51 @@ async function listBusinesses(req, res) {
     }
 }
 
+async function removeUser(req, res) {
+    const { userId } = req.params;
+    if (!isUuid(userId)) {
+        return res.status(400).json({ success: false, message: 'A valid user ID is required.' });
+    }
+
+    try {
+        const { data, error } = await supabase.rpc('admin_remove_user', {
+            p_actor_id: req.authUserId,
+            p_user_id: userId
+        });
+        if (error) {
+            if (error.code === 'P0002') return res.status(404).json({ success: false, message: 'User not found.' });
+            if (error.code === 'P0001') return res.status(409).json({ success: false, message: 'Administrator accounts cannot be removed.' });
+            if (error.code === '42501') return res.status(403).json({ success: false, message: 'Administrator access is required.' });
+            return respondError(res, error, 'Failed to remove user');
+        }
+        return res.status(200).json({ success: true, message: 'User and related data permanently removed.', result: data });
+    } catch (error) {
+        return respondError(res, error, 'Failed to remove user');
+    }
+}
+
+async function removeBusiness(req, res) {
+    const { businessId } = req.params;
+    if (!isUuid(businessId)) {
+        return res.status(400).json({ success: false, message: 'A valid business ID is required.' });
+    }
+
+    try {
+        const { data, error } = await supabase.rpc('admin_remove_business', {
+            p_actor_id: req.authUserId,
+            p_business_id: businessId
+        });
+        if (error) {
+            if (error.code === 'P0002') return res.status(404).json({ success: false, message: 'Business not found.' });
+            if (error.code === '42501') return res.status(403).json({ success: false, message: 'Administrator access is required.' });
+            return respondError(res, error, 'Failed to remove business');
+        }
+        return res.status(200).json({ success: true, message: 'Business and related data permanently removed.', result: data });
+    } catch (error) {
+        return respondError(res, error, 'Failed to remove business');
+    }
+}
+
 async function updateBusinessStatus(req, res) {
     const { businessId } = req.params;
     const { status } = req.body || {};
@@ -262,6 +307,8 @@ module.exports = {
     getAdminOverview,
     listUsers,
     listBusinesses,
+    removeUser,
+    removeBusiness,
     updateBusinessStatus,
     listBookings,
     listExperiences,

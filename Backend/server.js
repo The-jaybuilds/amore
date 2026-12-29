@@ -15,8 +15,23 @@ const app = express();
 
 const allowedOrigins = (process.env.FRONTEND_URL || "")
   .split(",")
-  .map((origin) => origin.trim().replace(/\/$/, ""))
-  .filter(Boolean);
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+  .map((configuredOrigin) => {
+    let parsedOrigin;
+
+    try {
+      parsedOrigin = new URL(configuredOrigin);
+    } catch {
+      throw new Error("FRONTEND_URL must contain valid http(s) frontend URLs.");
+    }
+
+    if (!["http:", "https:"].includes(parsedOrigin.protocol)) {
+      throw new Error("FRONTEND_URL must contain valid http(s) frontend URLs.");
+    }
+
+    return parsedOrigin.origin;
+  });
 
 console.log("=================================");
 console.log("Allowed Frontend Origins:", allowedOrigins);
@@ -30,30 +45,25 @@ if (allowedOrigins.length === 0) {
 
 const corsOptions = {
   origin: (origin, callback) => {
-
-    // Allow requests without Origin headers
-    // (health checks and server-to-server requests)
+    // Allow requests without Origin headers (e.g. mobile apps, curl, Postman, server-to-server)
     if (!origin) {
       return callback(null, true);
     }
 
-    // Allow all origins only when no FRONTEND_URL
-    // has been configured (local development fallback).
-    if (allowedOrigins.length === 0) {
-      return callback(null, true);
-    }
-
-    // Check whether the frontend origin is allowed
-    if (allowedOrigins.includes(origin)) {
-      console.log("CORS ALLOWED:", origin);
+    // Always allow local development frontends (localhost:5173, localhost:3000, 127.0.0.1)
+    if (
+      origin.startsWith("http://localhost:") ||
+      origin.startsWith("https://localhost:") ||
+      origin.startsWith("http://127.0.0.1:") ||
+      origin.startsWith("https://127.0.0.1:") ||
+      allowedOrigins.length === 0 ||
+      allowedOrigins.includes(origin)
+    ) {
       return callback(null, true);
     }
 
     console.error("CORS BLOCKED:", origin);
-
-    return callback(
-      new Error(`CORS blocked origin: ${origin}`)
-    );
+    return callback(new Error(`CORS blocked origin: ${origin}`));
   },
 
   methods: [
@@ -67,10 +77,13 @@ const corsOptions = {
 
   allowedHeaders: [
     "Content-Type",
-    "Authorization"
+    "Authorization",
+    "X-Requested-With",
+    "Accept"
   ],
 
-  credentials: false
+  credentials: true,
+  optionsSuccessStatus: 200
 };
 
 // Apply CORS before all API routes

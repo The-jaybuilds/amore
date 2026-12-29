@@ -7,12 +7,14 @@ const jwt = require('jsonwebtoken');
 
 const jwtSecret = 'admin-routes-test-secret';
 const adminId = 'c9dcb6e0-ef44-4db4-b269-9ca101db8996';
+const customerId = '092a206d-3d9d-4c7f-bdbd-29e69a0c3b93';
 const businessId = 'ad7f7bb3-5b8e-433e-8dc8-f10297bf1f20';
 const experienceId = 'e75a0fd8-3f11-47b6-b455-b6e6f4a98290';
 const originalJwtSecret = process.env.JWT_SECRET;
 const originalModuleLoad = Module._load;
 let appRole = 'admin';
 let rpcCalls = [];
+let rpcError = null;
 let server;
 let baseUrl;
 
@@ -106,6 +108,12 @@ const supabaseStub = {
     },
     async rpc(name, args) {
         rpcCalls.push({ name, args });
+        if (rpcError) {
+            return { data: null, error: rpcError };
+        }
+        if (name === 'admin_remove_user' || name === 'admin_remove_business') {
+            return { data: { id: args.p_user_id || args.p_business_id }, error: null };
+        }
         if (name === 'admin_update_experience_status') {
             return {
                 data: { id: args.p_experience_id, status: args.p_status },
@@ -283,4 +291,41 @@ test('updates experience status and business membership role through audited RPC
     assert.equal(membershipResponse.status, 200);
     assert.equal(membershipBody.membership.role, 'staff');
     assert.equal(rpcCalls[1].name, 'admin_update_business_member_role');
+});
+
+test('removes users and businesses through the admin-only RPCs', async () => {
+    rpcCalls = [];
+    rpcError = null;
+
+    const userResponse = await request(`/api/admin/users/${customerId}`, { method: 'DELETE' });
+    const userBody = await userResponse.json();
+    assert.equal(userResponse.status, 200);
+    assert.equal(userBody.success, true);
+    assert.equal(rpcCalls[0].name, 'admin_remove_user');
+    assert.equal(rpcCalls[0].args.p_actor_id, adminId);
+    assert.equal(rpcCalls[0].args.p_user_id, customerId);
+
+    const businessResponse = await request(`/api/admin/businesses/${businessId}`, { method: 'DELETE' });
+    const businessBody = await businessResponse.json();
+    assert.equal(businessResponse.status, 200);
+    assert.equal(businessBody.success, true);
+    assert.equal(rpcCalls[1].name, 'admin_remove_business');
+    assert.equal(rpcCalls[1].args.p_actor_id, adminId);
+    assert.equal(rpcCalls[1].args.p_business_id, businessId);
+});
+
+test('rejects invalid removal IDs and protects administrator accounts', async () => {
+    rpcCalls = [];
+    rpcError = null;
+
+    const invalid = await request('/api/admin/users/not-a-uuid', { method: 'DELETE' });
+    assert.equal(invalid.status, 400);
+    assert.equal(rpcCalls.length, 0);
+
+    rpcError = { code: 'P0001', message: 'Administrator accounts cannot be removed' };
+    const protectedAdmin = await request(`/api/admin/users/${adminId}`, { method: 'DELETE' });
+    const protectedBody = await protectedAdmin.json();
+    assert.equal(protectedAdmin.status, 409);
+    assert.match(protectedBody.message, /Administrator accounts cannot be removed/);
+    rpcError = null;
 });

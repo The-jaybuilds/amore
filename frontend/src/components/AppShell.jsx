@@ -13,11 +13,11 @@ const links = [
 ]
 
 const partnerLinks = [
+  { to: '/partner/onboarding', label: 'Register your business' },
   { to: '/partner', label: 'Overview', end: true },
   { to: '/partner/bookings', label: 'Bookings' },
   { to: '/partner/experiences', label: 'Experiences' },
   { to: '/partner/booking-automation', label: 'Booking Automation' },
-  { to: '/partner/onboarding', label: 'Business onboarding' },
 ]
 
 function AppShell() {

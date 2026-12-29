@@ -18,11 +18,11 @@ import {
 import { getBusinessBookings } from '../api/bookings'
 
 const navigation = [
+  { to: '/partner/onboarding', label: 'Register your business', icon: ListChecks },
   { to: '/partner', end: true, label: 'Overview', icon: ChartNoAxesCombined },
   { to: '/partner/bookings', label: 'Bookings', icon: CalendarDays },
   { to: '/partner/experiences', label: 'Experiences', icon: Compass },
   { to: '/partner/booking-automation', label: 'Booking Automation', icon: Sparkles },
-  { to: '/partner/onboarding', label: 'Business onboarding', icon: ListChecks },
 ]
 
 const pageDetails = {

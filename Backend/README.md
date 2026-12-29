@@ -145,6 +145,34 @@ account. Keep `.env` private; it is ignored by Git. The backend uses the
 OpenAI JavaScript SDK with OpenRouter's OpenAI-compatible API endpoint. The SDK
 does not download a model; inference is provided by OpenRouter.
 
+## CORS (frontend API access)
+
+CORS is the browser's rule for whether a page from one origin (scheme, host,
+and port) may read a response from another origin. It is not authentication;
+the browser checks the backend's response headers before exposing it to
+frontend JavaScript. A failed preflight request or a frontend origin missing
+from the backend allowlist can appear in the browser as a CORS error.
+
+Set `FRONTEND_URL` in the backend environment to the frontend's origin, not
+the backend API URL. Multiple frontend origins may be comma-separated. The
+backend normalizes each URL to its origin, so a path or trailing slash is
+ignored. For example:
+
+```env
+# Local development
+FRONTEND_URL=http://localhost:5173
+
+# Deployment: replace with your actual frontend URL
+FRONTEND_URL=https://your-frontend.example
+```
+
+Separately, set `VITE_API_BASE_URL` in the frontend environment to the backend
+API base URL ending in `/api` (for example,
+`https://your-backend.example/api`). Rebuild/restart the frontend after
+changing it. If the browser still reports CORS, compare the page's origin in
+the browser address bar with `FRONTEND_URL`, and confirm the failing request
+is going to the expected `VITE_API_BASE_URL`.
+
 If both `OPENROUTER_API_KEY` and `XAI_API_KEY` are set, OpenRouter is selected.
 The existing xAI Responses API and Qwen-compatible endpoint settings remain
 available when OpenRouter is not configured.
@@ -249,6 +277,16 @@ Customer signup, login, and profile requests work before this migration is
 applied and default accounts to the `customer` role. Apply the migration before
 using platform admin access or the admin APIs.
 
+For permanent admin removal actions, also run `sql/admin_removals.sql` after
+`sql/admin_access.sql` and `sql/marketplace_core.sql`. `DELETE
+/api/admin/users/:userId` removes the user, their marketplace bookings and
+memberships, and businesses they own with their related marketplace data.
+`DELETE /api/admin/businesses/:businessId` removes that business, its
+experiences, availability, bookings, and memberships. User itineraries and
+saved experiences are removed through their existing user foreign-key
+cascades. Administrator accounts cannot be removed. Each operation is
+transactional and recorded in the admin audit log.
+
 Provision an administrator manually only after verifying the account:
 
 ```sql
@@ -267,6 +305,8 @@ for an administrator:
 
 - `GET /overview`, `/users`, `/businesses`, `/bookings`, `/experiences`, and
   `/memberships`
+- `DELETE /users/:userId` and `/businesses/:businessId` permanently remove a
+  record and its related marketplace data after an admin confirmation
 - `PATCH /businesses/:businessId/status` with `{"status":"approved"}` or
   `{"status":"rejected"}`
 - `PATCH /experiences/:experienceId/status` with approved/rejected status

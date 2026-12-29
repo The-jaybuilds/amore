@@ -20,8 +20,22 @@ export function getAdminUsers(token) {
   return getCollection(token, '/admin/users', 'users')
 }
 
+export function removeAdminUser(token, userId) {
+  return apiRequest(`/admin/users/${encodeURIComponent(userId)}`, {
+    method: 'DELETE',
+    token,
+  })
+}
+
 export function getAdminBusinesses(token) {
   return getCollection(token, '/admin/businesses', 'businesses')
+}
+
+export function removeAdminBusiness(token, businessId) {
+  return apiRequest(`/admin/businesses/${encodeURIComponent(businessId)}`, {
+    method: 'DELETE',
+    token,
+  })
 }
 
 export function updateAdminBusinessStatus(token, businessId, status) {

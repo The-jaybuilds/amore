@@ -22,6 +22,8 @@ import {
   getAdminMemberships,
   getAdminOverview,
   getAdminUsers,
+  removeAdminBusiness,
+  removeAdminUser,
   updateAdminBusinessStatus,
   updateAdminExperienceStatus,
   updateAdminMembershipRole,
@@ -245,6 +247,16 @@ const businessColumns = [
   { label: 'Created', key: 'created_at' },
 ]
 
+const userActions = [
+  {
+    label: 'Remove user',
+    variant: 'danger',
+    confirmation: 'Permanently remove this user, their bookings and memberships, and any businesses they own with related business data? This cannot be undone.',
+    successMessage: 'User and related data permanently removed.',
+    run: (row, authToken) => removeAdminUser(authToken, row.id),
+  },
+]
+
 const bookingColumns = [
   { label: 'Booking', key: 'id' },
   { label: 'Business', key: 'business_name' },
@@ -273,6 +285,7 @@ function AdminContentRoutes() {
   const businessActions = [
     { label: 'Approve', variant: 'positive', confirmation: 'Approve this business?', successMessage: 'Business approved.', run: (row, authToken) => updateAdminBusinessStatus(authToken, row.id, 'approved') },
     { label: 'Reject', variant: 'danger', confirmation: 'Reject this business?', successMessage: 'Business rejected.', run: (row, authToken) => updateAdminBusinessStatus(authToken, row.id, 'rejected') },
+    { label: 'Remove business', variant: 'danger', confirmation: 'Permanently remove this business, its experiences, availability, bookings, and memberships? This cannot be undone.', successMessage: 'Business and related data permanently removed.', run: (row, authToken) => removeAdminBusiness(authToken, row.id) },
   ]
   const experienceActions = [
     { label: 'Approve', variant: 'positive', confirmation: 'Approve this experience?', successMessage: 'Experience approved.', run: (row, authToken) => updateAdminExperienceStatus(authToken, row.id, 'approved') },
@@ -287,7 +300,7 @@ function AdminContentRoutes() {
   return (
     <Routes>
       <Route index element={<AdminOverview />} />
-      <Route path="users" element={<AdminTablePage title="Users" description="Review customer accounts and platform roles." endpoint="GET /api/admin/users" resourceKey="users" loadRows={getAdminUsers} columns={userColumns} filters={[{ key: 'app_role', label: 'Global role', options: ['admin', 'customer'] }]} searchKeys={['full_name', 'email', 'city', 'app_role']} />} />
+      <Route path="users" element={<AdminTablePage title="Users" description="Review customer accounts and platform roles." endpoint="GET /api/admin/users" resourceKey="users" loadRows={getAdminUsers} columns={userColumns} filters={[{ key: 'app_role', label: 'Global role', options: ['admin', 'customer'] }]} actions={userActions} searchKeys={['full_name', 'email', 'city', 'app_role']} />} />
       <Route path="businesses" element={<AdminTablePage title="Businesses" description="Review partner applications and business status." endpoint="GET /api/admin/businesses" resourceKey="businesses" loadRows={getAdminBusinesses} columns={businessColumns} filters={[{ key: 'status', label: 'Status', options: ['pending', 'approved', 'rejected'] }, { key: 'category', label: 'Category', options: ['Restaurants', 'Cinemas', 'Cafes', 'Adventure', 'Workshops', 'Nightlife', 'Weekend getaways'] }]} actions={businessActions} searchKeys={['name', 'category', 'city', 'status']} />} />
       <Route path="bookings" element={<AdminTablePage title="Bookings" description="Review marketplace bookings. Customer information should be limited to what administration requires." endpoint="GET /api/admin/bookings" resourceKey="bookings" loadRows={getAdminBookings} columns={bookingColumns} filters={[{ key: 'status', label: 'Status', options: ['pending', 'confirmed', 'cancelled', 'completed'] }]} searchKeys={['id', 'business_name', 'experience_name', 'status']} />} />
       <Route path="experiences" element={<AdminTablePage title="Experiences" description="Moderate experience listings submitted by businesses." endpoint="GET /api/admin/experiences" resourceKey="experiences" loadRows={getAdminExperiences} columns={experienceColumns} filters={[{ key: 'status', label: 'Status', options: ['pending', 'approved', 'rejected'] }]} actions={experienceActions} searchKeys={['name', 'business_name', 'category', 'status']} />} />
